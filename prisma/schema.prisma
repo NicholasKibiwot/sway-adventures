@@ -1,0 +1,255 @@
+// SWAY Adventures - Prisma Schema
+// Stack: PostgreSQL + Prisma ORM
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────
+// TOURS
+// ─────────────────────────────────────────────
+model Tour {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String
+  highlights  String[]
+  category    TourCategory
+  price       Int      // in KES (smallest unit)
+  currency    String   @default("KES")
+  duration    String   // e.g. "3 Days 2 Nights"
+  location    String
+  maxGuests   Int      @default(20)
+  isFeatured  Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  images      TourImage[]
+  itineraries Itinerary[]
+  bookings    Booking[]
+  inclusions  TourInclusion[]
+  partnerHotels TourHotel[]
+}
+
+enum TourCategory {
+  PERSONAL_GETAWAY
+  GROUP_RETREAT
+  LUXURY_SAFARI
+  DAY_TRIP
+  BEACH
+  MOUNTAIN
+}
+
+model TourImage {
+  id        String @id @default(cuid())
+  url       String
+  alt       String
+  sortOrder Int    @default(0)
+  tourId    String
+  tour      Tour   @relation(fields: [tourId], references: [id], onDelete: Cascade)
+}
+
+model Itinerary {
+  id        String @id @default(cuid())
+  dayNumber Int
+  title     String
+  details   String
+  tourId    String
+  tour      Tour   @relation(fields: [tourId], references: [id], onDelete: Cascade)
+}
+
+model TourInclusion {
+  id       String  @id @default(cuid())
+  label    String
+  included Boolean @default(true)
+  tourId   String
+  tour     Tour    @relation(fields: [tourId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────────────────
+// HOTELS (Partner Hotels)
+// ─────────────────────────────────────────────
+model Hotel {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  location    String
+  description String
+  stars       Int      @default(3)
+  pricePerNight Int    // in KES
+  currency    String   @default("KES")
+  amenities   String[]
+  isPartner   Boolean  @default(true)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  images      HotelImage[]
+  rooms       HotelRoom[]
+  bookings    Booking[]
+  tourHotels  TourHotel[]
+}
+
+model HotelRoom {
+  id          String   @id @default(cuid())
+  name        String   // e.g. "Deluxe Sea View"
+  description String
+  pricePerNight Int
+  maxGuests   Int      @default(2)
+  isAvailable Boolean  @default(true)
+  hotelId     String
+  hotel       Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  bookings    Booking[]
+}
+
+model HotelImage {
+  id        String @id @default(cuid())
+  url       String
+  alt       String
+  sortOrder Int    @default(0)
+  hotelId   String
+  hotel     Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+}
+
+// Tour <-> Hotel many-to-many (partner hotels per tour)
+model TourHotel {
+  id      String @id @default(cuid())
+  tourId  String
+  hotelId String
+  tour    Tour   @relation(fields: [tourId], references: [id])
+  hotel   Hotel  @relation(fields: [hotelId], references: [id])
+  @@unique([tourId, hotelId])
+}
+
+// ─────────────────────────────────────────────
+// CUSTOMERS
+// ─────────────────────────────────────────────
+model Customer {
+  id        String   @id @default(cuid())
+  fullName  String
+  phone     String
+  email     String?  @unique
+  country   String?  @default("KE")
+  createdAt DateTime @default(now())
+  bookings  Booking[]
+  inquiries Inquiry[]
+}
+
+// ─────────────────────────────────────────────
+// BOOKINGS
+// ─────────────────────────────────────────────
+model Booking {
+  id           String       @id @default(cuid())
+  reference    String       @unique @default(cuid())
+  type         BookingType
+  status       BookingStatus @default(PENDING)
+  guests       Int          @default(1)
+  travelDate   DateTime?
+  checkIn      DateTime?
+  checkOut     DateTime?
+  totalAmount  Int          // in KES
+  currency     String       @default("KES")
+  notes        String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  customerId   String
+  customer     Customer     @relation(fields: [customerId], references: [id])
+
+  tourId       String?
+  tour         Tour?        @relation(fields: [tourId], references: [id])
+
+  hotelId      String?
+  hotel        Hotel?       @relation(fields: [hotelId], references: [id])
+
+  roomId       String?
+  room         HotelRoom?   @relation(fields: [roomId], references: [id])
+
+  payment      Payment?
+}
+
+enum BookingType {
+  TOUR
+  HOTEL
+  TOUR_AND_HOTEL
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+// ─────────────────────────────────────────────
+// PAYMENTS
+// ─────────────────────────────────────────────
+model Payment {
+  id            String        @id @default(cuid())
+  bookingId     String        @unique
+  booking       Booking       @relation(fields: [bookingId], references: [id])
+  amount        Int
+  currency      String        @default("KES")
+  gateway       PaymentGateway
+  gatewayRef    String?       // external transaction ID
+  status        PaymentStatus @default(PENDING)
+  method        String?       // mpesa, card, paypal, stripe, etc.
+  paidAt        DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+enum PaymentGateway {
+  MPESA       // Safaricom M-Pesa (local Kenya)
+  STRIPE      // International card payments
+  PAYPAL      // International PayPal
+  PESAPAL     // East Africa multi-method
+  FLUTTERWAVE // Pan-Africa + international
+  BANK_TRANSFER
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+// ─────────────────────────────────────────────
+// INQUIRIES
+// ─────────────────────────────────────────────
+model Inquiry {
+  id         String   @id @default(cuid())
+  fullName   String
+  phone      String
+  email      String?
+  message    String
+  source     String?  // homepage, tour-page, contact
+  status     String   @default("new")
+  createdAt  DateTime @default(now())
+
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+}
+
+// ─────────────────────────────────────────────
+// TESTIMONIALS
+// ─────────────────────────────────────────────
+model Testimonial {
+  id        String   @id @default(cuid())
+  name      String
+  location  String?
+  rating    Int      @default(5)
+  message   String
+  tourName  String?
+  avatar    String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}

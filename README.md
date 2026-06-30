@@ -1,106 +1,105 @@
-# 🌍 SWAY Adventures
+# SWAY Adventures — Website
 
-> **Your next great story starts here.**
-> Personal Getaways · Group Retreats · Luxury Safaris — all stress-free, all unforgettable.
+> Personal Getaways | Group Retreats | Luxury Safaris
+> Stress Free | Expert Guided
 
-[![Next.js](https://img.shields.io/badge/Next.js-14-black?style=flat-square&logo=next.js)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38bdf8?style=flat-square&logo=tailwindcss)](https://tailwindcss.com/)
-[![Trusted by 1000+ Travelers](https://img.shields.io/badge/Trusted%20by-1000%2B%20Travelers-green?style=flat-square)](https://github.com/NicholasKibiwot/sway-adventures)
+**Trusted by 1000+ | 5 Star Rated**
+☎️ 0708915683 / 0710243762 | #tembeanasway
 
 ---
 
-## ✨ What is SWAY Adventures?
-
-SWAY Adventures is a modern travel platform built for explorers who want **seamless, beautifully curated experiences** across Kenya — from solo escapes into the wild to luxurious group safaris. No stress. No guesswork. Just pure adventure.
-
-Whether you're chasing the sunrise over the Maasai Mara or retreating into a coastal haven in Diani, SWAY handles every detail so you can focus on the moments that matter.
-
----
-
-## 🚀 Features
-
-- 🏕️ **Personal Getaways** — Handpicked solo and couples travel packages
-- 👥 **Group Retreats** — Seamless planning for teams, families, and friend groups
-- 🦁 **Luxury Safaris** — Premium wildlife experiences with world-class guides
-- 📱 **Fully Responsive** — Beautiful on every device, from mobile to desktop
-- ⚡ **Blazing Fast** — Built with Next.js App Router for lightning-quick navigation
-- 🎨 **Stunning UI** — Tailored with Tailwind CSS for a premium look and feel
-
----
-
-## 🛠️ Tech Stack
+## Stack
 
 | Layer | Technology |
-|-------|-----------|
-| Framework | Next.js 14 (App Router) |
-| Language | TypeScript |
-| Styling | Tailwind CSS |
-| Deployment | Vercel |
+|---|---|
+| Frontend | Next.js 14 + TypeScript + Tailwind CSS |
+| Backend | Next.js Route Handlers |
+| Database | PostgreSQL + Prisma ORM |
+| Payments (Local) | M-Pesa (Safaricom Daraja STK Push) |
+| Payments (International) | Stripe + PayPal + Flutterwave |
+| Media | Cloudinary |
+| Deployment | Vercel + Neon/Supabase Postgres |
 
 ---
 
-## 🏁 Getting Started
-
-Clone the repo and spin it up locally in seconds:
+## Getting started
 
 ```bash
-# Clone the repository
+# Clone and install
 git clone https://github.com/NicholasKibiwot/sway-adventures.git
-
-# Navigate into the project
 cd sway-adventures
-
-# Install dependencies
 npm install
 
-# Start the development server
+# Configure environment
+cp .env.example .env
+# Fill in all values in .env
+
+# Run database migrations
+npm run db:push
+
+# Start development server
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser and start exploring. 🌅
+---
+
+## API Endpoints
+
+### Tours
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/tours` | List all active tours |
+| GET | `/api/tours?category=BEACH` | Filter tours by category |
+| GET | `/api/tours?featured=true` | Get featured tours |
+| GET | `/api/tours/:slug` | Get tour details + itinerary + partner hotels |
+
+### Hotels
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/hotels` | List all partner hotels |
+| GET | `/api/hotels/:slug` | Get hotel + rooms |
+
+### Bookings
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/bookings` | Create tour/hotel/combined booking |
+| GET | `/api/bookings/:id` | Get booking status |
+
+### Payments
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/payments/initiate` | Start M-Pesa STK push, Stripe intent, or PayPal order |
+| POST | `/api/payments/mpesa/callback` | M-Pesa webhook |
+| POST | `/api/payments/stripe/webhook` | Stripe webhook |
+
+### Other
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/inquiries` | Submit contact inquiry |
+| GET | `/api/testimonials` | Get testimonials |
 
 ---
 
-## 📁 Project Structure
+## Payment Gateways
 
-```
-sway-adventures/
-├── app/              # Next.js App Router pages & layouts
-├── components/       # Reusable UI components
-├── public/           # Static assets (images, icons)
-├── styles/           # Global styles
-└── lib/              # Utility functions & helpers
-```
+### Local (Kenya)
+- **M-Pesa** — STK Push via Safaricom Daraja API. Customer enters phone, gets a payment prompt. Till: `5678278`.
+- **PesaPal** — Multi-method East Africa gateway.
 
----
-
-## 🌟 Why SWAY?
-
-> *"Trusted by 1000+ travelers across Kenya."*
-
-SWAY Adventures was born from a simple belief: **travel should feel exciting from the moment you start planning it.** Every pixel of this platform is designed to spark wanderlust and make booking your next adventure as joyful as the trip itself.
+### International
+- **Stripe** — Visa, Mastercard, Apple Pay, Google Pay.
+- **PayPal** — Worldwide PayPal wallet and cards.
+- **Flutterwave** — Pan-Africa + international card support.
 
 ---
 
-## 🤝 Contributing
+## Database entities
 
-Got ideas to make SWAY even better? Contributions are welcome!
-
-1. Fork the repository
-2. Create your feature branch: `git checkout -b feature/amazing-feature`
-3. Commit your changes: `git commit -m 'Add amazing feature'`
-4. Push to the branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
-
----
-
-## 📬 Contact
-
-Built with 💚 by **Nicholas Kibiwot**
-
-[![GitHub](https://img.shields.io/badge/GitHub-NicholasKibiwot-181717?style=flat-square&logo=github)](https://github.com/NicholasKibiwot)
-
----
-
-*Adventure is out there. Go SWAY.* 🌄
+- `Tour` — trip packages with itinerary, images, inclusions
+- `Hotel` — partner hotels with rooms and images
+- `TourHotel` — many-to-many linking tours to partner hotels
+- `Customer` — traveler profiles
+- `Booking` — tour/hotel/combined bookings with status
+- `Payment` — payment records linked per booking
+- `Inquiry` — contact and lead capture
+- `Testimonial` — social proof content
