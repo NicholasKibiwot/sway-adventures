@@ -11,48 +11,63 @@ datasource db {
 }
 
 // ─────────────────────────────────────────────
-// TOURS
+// DESTINATIONS
 // ─────────────────────────────────────────────
-model Tour {
+model Destination {
   id          String   @id @default(cuid())
-  title       String
+  name        String
   slug        String   @unique
-  description String
-  highlights  String[]
-  category    TourCategory
-  price       Int      // in KES (smallest unit)
-  currency    String   @default("KES")
-  duration    String   // e.g. "3 Days 2 Nights"
-  location    String
-  maxGuests   Int      @default(20)
+  region      String
+  summary     String
+  heroImage   String
+  bestMonths  String[]
+  tripTypes   String[]
   isFeatured  Boolean  @default(false)
-  isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  images      TourImage[]
+  trips        Trip[]
+  partnerStays PartnerStay[]
+}
+
+// ─────────────────────────────────────────────
+// TRIPS
+// ─────────────────────────────────────────────
+model Trip {
+  id            String   @id @default(cuid())
+  destinationId String
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  title         String
+  slug          String   @unique
+  summary       String
+  description   String
+  durationDays  Int
+  basePrice     Int      // price in KES/USD (smallest unit or full unit)
+  currency      String   @default("KES")
+  tripType      String   // Coast, Mountains, Wildlife, City Escapes, Wellness Retreats, Group Adventures
+  difficulty    String   // e.g. Easy, Moderate, Challenging
+  groupSizeMin  Int      @default(1)
+  groupSizeMax  Int      @default(20)
+  isFeatured    Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  images      TripImage[]
   itineraries Itinerary[]
+  inclusions  TripInclusion[]
+  dates       TripDate[]
+  stayOptions TripStayOption[]
   bookings    Booking[]
-  inclusions  TourInclusion[]
-  partnerHotels TourHotel[]
 }
 
-enum TourCategory {
-  PERSONAL_GETAWAY
-  GROUP_RETREAT
-  LUXURY_SAFARI
-  DAY_TRIP
-  BEACH
-  MOUNTAIN
-}
-
-model TourImage {
+model TripImage {
   id        String @id @default(cuid())
   url       String
   alt       String
   sortOrder Int    @default(0)
-  tourId    String
-  tour      Tour   @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  tripId    String
+  trip      Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
 }
 
 model Itinerary {
@@ -60,71 +75,78 @@ model Itinerary {
   dayNumber Int
   title     String
   details   String
-  tourId    String
-  tour      Tour   @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  tripId    String
+  trip      Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
 }
 
-model TourInclusion {
+model TripInclusion {
   id       String  @id @default(cuid())
   label    String
-  included Boolean @default(true)
-  tourId   String
-  tour     Tour    @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  included Boolean @default(true) // true for inclusion, false for exclusion
+  tripId   String
+  trip     Trip    @relation(fields: [tripId], references: [id], onDelete: Cascade)
 }
 
 // ─────────────────────────────────────────────
-// HOTELS (Partner Hotels)
+// TRIP DATES
 // ─────────────────────────────────────────────
-model Hotel {
-  id          String   @id @default(cuid())
-  name        String
-  slug        String   @unique
-  location    String
-  description String
-  stars       Int      @default(3)
-  pricePerNight Int    // in KES
-  currency    String   @default("KES")
-  amenities   String[]
-  isPartner   Boolean  @default(true)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  images      HotelImage[]
-  rooms       HotelRoom[]
-  bookings    Booking[]
-  tourHotels  TourHotel[]
+model TripDate {
+  id            String    @id @default(cuid())
+  tripId        String
+  trip          Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  startDate     DateTime
+  endDate       DateTime
+  capacity      Int
+  spotsLeft     Int
+  priceOverride Int?      // optional price override for this date
+  bookings      Booking[]
 }
 
-model HotelRoom {
-  id          String   @id @default(cuid())
-  name        String   // e.g. "Deluxe Sea View"
-  description String
-  pricePerNight Int
-  maxGuests   Int      @default(2)
-  isAvailable Boolean  @default(true)
-  hotelId     String
-  hotel       Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-  bookings    Booking[]
+// ─────────────────────────────────────────────
+// PARTNER STAYS
+// ─────────────────────────────────────────────
+model PartnerStay {
+  id            String   @id @default(cuid())
+  name          String
+  slug          String   @unique
+  destinationId String
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  type          String   // hotel, lodge, camp, villa, etc.
+  starRating    Int      @default(3)
+  description   String
+  amenities     String[]
+  isPartner     Boolean  @default(true)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  images      PartnerStayImage[]
+  stayOptions TripStayOption[]
 }
 
-model HotelImage {
-  id        String @id @default(cuid())
-  url       String
-  alt       String
-  sortOrder Int    @default(0)
-  hotelId   String
-  hotel     Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+model PartnerStayImage {
+  id            String      @id @default(cuid())
+  url           String
+  alt           String
+  sortOrder     Int         @default(0)
+  partnerStayId String
+  partnerStay   PartnerStay @relation(fields: [partnerStayId], references: [id], onDelete: Cascade)
 }
 
-// Tour <-> Hotel many-to-many (partner hotels per tour)
-model TourHotel {
-  id      String @id @default(cuid())
-  tourId  String
-  hotelId String
-  tour    Tour   @relation(fields: [tourId], references: [id])
-  hotel   Hotel  @relation(fields: [hotelId], references: [id])
-  @@unique([tourId, hotelId])
+// ─────────────────────────────────────────────
+// TRIP STAY OPTIONS (Linking Partner stays to Trips)
+// ─────────────────────────────────────────────
+model TripStayOption {
+  id            String      @id @default(cuid())
+  tripId        String
+  trip          Trip        @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  partnerStayId String
+  partnerStay   PartnerStay @relation(fields: [partnerStayId], references: [id], onDelete: Cascade)
+  isIncluded    Boolean     @default(false)
+  isOptional    Boolean     @default(true)
+  extraCost     Int         @default(0) // extra cost in KES/USD if optional
+
+  bookings      Booking[]
 }
 
 // ─────────────────────────────────────────────
@@ -137,6 +159,7 @@ model Customer {
   email     String?  @unique
   country   String?  @default("KE")
   createdAt DateTime @default(now())
+
   bookings  Booking[]
   inquiries Inquiry[]
 }
@@ -145,81 +168,44 @@ model Customer {
 // BOOKINGS
 // ─────────────────────────────────────────────
 model Booking {
-  id           String       @id @default(cuid())
-  reference    String       @unique @default(cuid())
-  type         BookingType
-  status       BookingStatus @default(PENDING)
-  guests       Int          @default(1)
-  travelDate   DateTime?
-  checkIn      DateTime?
-  checkOut     DateTime?
-  totalAmount  Int          // in KES
-  currency     String       @default("KES")
-  notes        String?
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
-
+  id           String          @id @default(cuid())
+  reference    String          @unique @default(cuid())
   customerId   String
-  customer     Customer     @relation(fields: [customerId], references: [id])
-
-  tourId       String?
-  tour         Tour?        @relation(fields: [tourId], references: [id])
-
-  hotelId      String?
-  hotel        Hotel?       @relation(fields: [hotelId], references: [id])
-
-  roomId       String?
-  room         HotelRoom?   @relation(fields: [roomId], references: [id])
+  customer     Customer        @relation(fields: [customerId], references: [id])
+  tripId       String
+  trip         Trip            @relation(fields: [tripId], references: [id])
+  tripDateId   String
+  tripDate     TripDate        @relation(fields: [tripDateId], references: [id])
+  stayOptionId String?
+  stayOption   TripStayOption? @relation(fields: [stayOptionId], references: [id])
+  bookingType  String          // "TRIP_ONLY", "TRIP_AND_STAY", "CUSTOM_QUOTE"
+  guests       Int             @default(1)
+  totalAmount  Int             // base currency unit
+  currency     String          @default("KES")
+  status       String          @default("PENDING") // PENDING, CONFIRMED, CANCELLED, COMPLETED
+  notes        String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
 
   payment      Payment?
-}
-
-enum BookingType {
-  TOUR
-  HOTEL
-  TOUR_AND_HOTEL
-}
-
-enum BookingStatus {
-  PENDING
-  CONFIRMED
-  CANCELLED
-  COMPLETED
 }
 
 // ─────────────────────────────────────────────
 // PAYMENTS
 // ─────────────────────────────────────────────
 model Payment {
-  id            String        @id @default(cuid())
-  bookingId     String        @unique
-  booking       Booking       @relation(fields: [bookingId], references: [id])
-  amount        Int
-  currency      String        @default("KES")
-  gateway       PaymentGateway
-  gatewayRef    String?       // external transaction ID
-  status        PaymentStatus @default(PENDING)
-  method        String?       // mpesa, card, paypal, stripe, etc.
-  paidAt        DateTime?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-}
-
-enum PaymentGateway {
-  MPESA       // Safaricom M-Pesa (local Kenya)
-  STRIPE      // International card payments
-  PAYPAL      // International PayPal
-  PESAPAL     // East Africa multi-method
-  FLUTTERWAVE // Pan-Africa + international
-  BANK_TRANSFER
-}
-
-enum PaymentStatus {
-  PENDING
-  PROCESSING
-  COMPLETED
-  FAILED
-  REFUNDED
+  id               String    @id @default(cuid())
+  bookingId        String    @unique
+  booking          Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  gateway          String    // MPESA, STRIPE, PAYPAL, PESAPAL, FLUTTERWAVE, etc.
+  amount           Int
+  currency         String    @default("KES")
+  status           String    @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED, REFUNDED
+  gatewayReference String?
+  method           String?
+  paidAt           DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 }
 
 // ─────────────────────────────────────────────
@@ -231,7 +217,7 @@ model Inquiry {
   phone      String
   email      String?
   message    String
-  source     String?  // homepage, tour-page, contact
+  source     String?  // homepage, trip-page, contact
   status     String   @default("new")
   createdAt  DateTime @default(now())
 
@@ -248,7 +234,7 @@ model Testimonial {
   location  String?
   rating    Int      @default(5)
   message   String
-  tourName  String?
+  tripName  String?  // e.g. "Diani beach gateway"
   avatar    String?
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
