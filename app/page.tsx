@@ -2,10 +2,10 @@ import React from "react";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import Container from "@/components/shared/Container";
-import HeroSearch from "@/components/home/HeroSearch";
+import HeroCarousel from "@/components/home/HeroCarousel";
 import DestinationCard from "@/components/home/DestinationCard";
+import TourCategories from "@/components/home/TourCategories";
 import FeaturedTrips from "@/components/home/FeaturedTrips";
-import ExperienceStrip from "@/components/home/ExperienceStrip";
 import PartnerStayPreview from "@/components/home/PartnerStayPreview";
 import TestimonialGrid from "@/components/home/TestimonialGrid";
 import SectionHeading from "@/components/shared/SectionHeading";
@@ -45,66 +45,41 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen">
-      {/* ────────────────────── HERO ────────────────────── */}
-      <section className="relative h-[85vh] sm:h-[90vh] flex items-center justify-center overflow-hidden">
-        {/* Background */}
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{
-            backgroundImage:
-              "url('https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&q=80&w=1800')",
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-brand-teal-dark/60 via-brand-teal-dark/35 to-brand-teal-dark/75" />
-
-        {/* Content */}
-        <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8 text-center">
-          <span className="inline-block text-brand-gold font-semibold text-[11px] uppercase tracking-[.25em] mb-4 bg-brand-gold/10 border border-brand-gold/25 rounded-full px-4 py-1">
-            Curated Kenya Experiences
-          </span>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-white tracking-tight leading-tight max-w-4xl mx-auto mb-5">
-            Explore Kenya,<br />
-            <span className="text-brand-gold">Stress-Free</span>
-          </h1>
-          <p className="text-brand-sand-dark text-sm sm:text-base max-w-xl mx-auto leading-relaxed mb-10">
-            Handpicked safaris, beach escapes, mountain treks, and wellness retreats — all expertly planned so you just show up and enjoy.
-          </p>
-
-          {/* Search Module */}
-          <HeroSearch />
-        </div>
-      </section>
+      {/* ────────────────────── HERO CAROUSEL ────────────────────── */}
+      <HeroCarousel />
 
       {/* ────────────────── DESTINATION SCROLLER ────────────────── */}
-      <section className="py-16 bg-white">
-        <Container>
-          <SectionHeading
-            title="Popular in Kenya"
-            subtitle="Destinations"
-            description="Start your journey by picking a destination — from the legendary savannahs to the turquoise Indian Ocean coast."
-            className="mb-10"
-          />
-        </Container>
-        <div className="overflow-x-auto scrollbar-thin pl-4 sm:pl-8 lg:pl-[calc((100vw-1280px)/2+2rem)]">
-          <div className="flex gap-6 pb-4 pr-8">
-            {destinations.map((dest) => (
-              <DestinationCard
-                key={dest.id}
-                name={dest.name}
-                slug={dest.slug}
-                heroImage={dest.heroImage}
-                region={dest.region}
-                tripCount={dest._count.trips}
-              />
-            ))}
+      {destinations.length > 0 && (
+        <section className="py-16 bg-white">
+          <Container>
+            <SectionHeading
+              title="Popular in Kenya"
+              subtitle="Destinations"
+              description="Start your journey by picking a destination — from the legendary savannahs to the turquoise Indian Ocean coast."
+              className="mb-10"
+            />
+          </Container>
+          <div className="overflow-x-auto scrollbar-hide pl-4 sm:pl-8 lg:pl-[calc((100vw-1280px)/2+2rem)]">
+            <div className="flex gap-6 pb-4 pr-8">
+              {destinations.map((dest) => (
+                <DestinationCard
+                  key={dest.id}
+                  name={dest.name}
+                  slug={dest.slug}
+                  heroImage={dest.heroImage}
+                  region={dest.region}
+                  tripCount={dest._count.trips}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* ────────────────── EXPERIENCE CATEGORIES ────────────────── */}
-      <ExperienceStrip />
+      {/* ────────────────── TOUR CATEGORIES ────────────────── */}
+      <TourCategories />
 
-      {/* ────────────────── FEATURED TRIPS ────────────────── */}
+      {/* ────────────────── MOST POPULAR TOURS ────────────────── */}
       <FeaturedTrips trips={featuredTrips} />
 
       {/* ────────────────── WHY SWAY ────────────────── */}
@@ -141,7 +116,7 @@ export default async function HomePage() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="text-center p-6 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-all duration-300"
+                className="text-center p-6 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-1"
               >
                 <div className="text-3xl mb-4">{item.icon}</div>
                 <h3 className="font-display text-base font-bold text-brand-gold mb-2">

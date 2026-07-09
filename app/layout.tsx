@@ -28,7 +28,7 @@ export default function RootLayout({
         <SiteHeader />
 
         {/* Content Wrapper */}
-        <main className="flex-grow pt-16">
+        <main className="flex-grow">
           {children}
         </main>
 
