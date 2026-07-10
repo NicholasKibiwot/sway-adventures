@@ -4,6 +4,7 @@ import Container from "../shared/Container";
 import TripCard from "../trips/TripCard";
 import { Trip } from "@/types";
 import { formatCurrency } from "@/lib/currency";
+import { getImageUrl, BUCKETS } from "@/lib/storage";
 
 interface FeaturedTripsProps {
   trips: Trip[];

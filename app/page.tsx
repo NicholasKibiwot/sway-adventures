@@ -13,7 +13,7 @@ import SectionHeading from "@/components/shared/SectionHeading";
 export const revalidate = 0;
 
 export default async function HomePage() {
-  const [destinations, featuredTrips, partnerStays, testimonials] = await Promise.all([
+  const [destinations, featuredTrips, partnerStays, testimonials, heroSlides] = await Promise.all([
     db.destination.findMany({
       include: { _count: { select: { trips: true } } },
       orderBy: { name: "asc" },
@@ -41,12 +41,16 @@ export default async function HomePage() {
       orderBy: { createdAt: "desc" },
       take: 6,
     }),
+    db.heroSlide.findMany({
+      where: { isActive: true },
+      orderBy: { sortOrder: "asc" },
+    }),
   ]);
 
   return (
     <div className="min-h-screen">
       {/* ────────────────────── HERO CAROUSEL ────────────────────── */}
-      <HeroCarousel />
+      <HeroCarousel slides={heroSlides} />
 
       {/* ────────────────── DESTINATION SCROLLER ────────────────── */}
       {destinations.length > 0 && (

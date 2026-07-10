@@ -1,8 +1,9 @@
-import { Destination as PrismaDestination, Trip as PrismaTrip, TripDate as PrismaTripDate, PartnerStay as PrismaPartnerStay, TripStayOption as PrismaTripStayOption, Booking as PrismaBooking, Payment as PrismaPayment, Customer as PrismaCustomer, Inquiry as PrismaInquiry, Testimonial as PrismaTestimonial } from "@prisma/client";
+import { Destination as PrismaDestination, Trip as PrismaTrip, TripDate as PrismaTripDate, PartnerStay as PrismaPartnerStay, TripStayOption as PrismaTripStayOption, Booking as PrismaBooking, Payment as PrismaPayment, Customer as PrismaCustomer, Inquiry as PrismaInquiry, Testimonial as PrismaTestimonial, HeroSlide as PrismaHeroSlide } from "@prisma/client";
 
 export type Customer = PrismaCustomer;
 export type Testimonial = PrismaTestimonial;
 export type Inquiry = PrismaInquiry;
+export type HeroSlide = PrismaHeroSlide;
 
 export interface Destination extends PrismaDestination {
   trips?: Trip[];

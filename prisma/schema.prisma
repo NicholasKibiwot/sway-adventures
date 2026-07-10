@@ -240,3 +240,23 @@ model Testimonial {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
 }
+
+// ─────────────────────────────────────────────
+// HERO SLIDES (Homepage Carousel)
+// ─────────────────────────────────────────────
+model HeroSlide {
+  id          String   @id @default(cuid())
+  title       String                          // e.g. "DIANI"
+  subtitle    String?                         // optional tagline
+  location    String                          // e.g. "Diani Beach"
+  region      String?                         // e.g. "South Coast"
+  description String?                         // paragraph for overlay
+  imagePath   String                          // path inside 'hero-slides' bucket
+  cardImage   String?                         // optional thumbnail path
+  ctaLabel    String   @default("Explore")
+  ctaLink     String                          // e.g. "/destinations/diani-beach"
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

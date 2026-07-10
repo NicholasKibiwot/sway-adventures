@@ -2,77 +2,109 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { getImageUrl, BUCKETS } from "@/lib/storage";
 
-// 🖼️ REPLACE: Swap these URLs with your own Cloudinary/hosted images
-const SLIDES = [
+// ─────────────────────────────────────────────
+// Types for slides (matches HeroSlide Prisma model)
+// ─────────────────────────────────────────────
+interface SlideData {
+  id: string;
+  title: string;
+  subtitle?: string | null;
+  location: string;
+  region?: string | null;
+  description?: string | null;
+  imagePath: string;
+  cardImage?: string | null;
+  ctaLabel: string;
+  ctaLink: string;
+}
+
+// ─────────────────────────────────────────────
+// Fallback slides — shown when no DB slides exist yet
+// 🖼️ REPLACE: These use Unsplash placeholders until you
+//    seed HeroSlide rows with real Supabase Storage paths
+// ─────────────────────────────────────────────
+const FALLBACK_SLIDES: SlideData[] = [
   {
-    id: 1,
-    name: "DIANI",
+    id: "fallback-1",
+    title: "DIANI",
     location: "Diani Beach",
     region: "South Coast",
     description:
       "Crystal-clear turquoise waters, white sandy beaches, and swaying palm trees. Diani Beach is Kenya's premier coastal paradise, offering world-class snorkeling, kite surfing, and beachside luxury.",
-    image:
-      "https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?auto=format&fit=crop&q=80&w=1920", // 🖼️ REPLACE: Diani Beach hero
-    href: "/destinations/diani-beach",
+    imagePath:
+      "https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?auto=format&fit=crop&q=80&w=1920",
     cardImage:
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=80&w=400", // 🖼️ REPLACE: Diani card thumbnail
+      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=80&w=400",
+    ctaLabel: "Explore",
+    ctaLink: "/destinations/diani-beach",
   },
   {
-    id: 2,
-    name: "MAASAI MARA",
+    id: "fallback-2",
+    title: "MAASAI MARA",
     location: "Maasai Mara",
     region: "Rift Valley",
     description:
       "Home to the Big Five and the Great Migration. Witness millions of wildebeest crossing the Mara River, stay in luxury tented camps, and experience the raw beauty of the African savannah.",
-    image:
-      "https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&q=80&w=1920", // 🖼️ REPLACE: Maasai Mara hero
-    href: "/destinations/maasai-mara",
+    imagePath:
+      "https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&q=80&w=1920",
     cardImage:
-      "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&q=80&w=400", // 🖼️ REPLACE: Mara card thumbnail
+      "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&q=80&w=400",
+    ctaLabel: "Explore",
+    ctaLink: "/destinations/maasai-mara",
   },
   {
-    id: 3,
-    name: "MOUNT KENYA",
+    id: "fallback-3",
+    title: "MOUNT KENYA",
     location: "Mount Kenya",
     region: "Central Highlands",
     description:
       "Africa's second-highest peak beckons trekkers with glacial valleys, alpine meadows, and breathtaking summit views. An unforgettable highland adventure for the bold and curious.",
-    image:
-      "https://images.unsplash.com/photo-1611348586804-61bf6c080437?auto=format&fit=crop&q=80&w=1920", // 🖼️ REPLACE: Mt Kenya hero
-    href: "/destinations/mount-kenya",
+    imagePath:
+      "https://images.unsplash.com/photo-1611348586804-61bf6c080437?auto=format&fit=crop&q=80&w=1920",
     cardImage:
-      "https://images.unsplash.com/photo-1609198092458-38a293c7ac4b?auto=format&fit=crop&q=80&w=400", // 🖼️ REPLACE: Mt Kenya card thumbnail
+      "https://images.unsplash.com/photo-1609198092458-38a293c7ac4b?auto=format&fit=crop&q=80&w=400",
+    ctaLabel: "Explore",
+    ctaLink: "/destinations/mount-kenya",
   },
   {
-    id: 4,
-    name: "LAMU",
+    id: "fallback-4",
+    title: "LAMU",
     location: "Lamu Island",
     region: "North Coast",
     description:
       "A UNESCO World Heritage Site where Swahili culture meets ancient architecture. Wander narrow lanes, sail on traditional dhows, and discover Kenya's most enchanting island town.",
-    image:
-      "https://images.unsplash.com/photo-1596005554384-d293674c91d7?auto=format&fit=crop&q=80&w=1920", // 🖼️ REPLACE: Lamu hero
-    href: "/destinations/lamu",
+    imagePath:
+      "https://images.unsplash.com/photo-1596005554384-d293674c91d7?auto=format&fit=crop&q=80&w=1920",
     cardImage:
-      "https://images.unsplash.com/photo-1504150558240-0b4fd8946624?auto=format&fit=crop&q=80&w=400", // 🖼️ REPLACE: Lamu card thumbnail
+      "https://images.unsplash.com/photo-1504150558240-0b4fd8946624?auto=format&fit=crop&q=80&w=400",
+    ctaLabel: "Explore",
+    ctaLink: "/destinations/lamu",
   },
   {
-    id: 5,
-    name: "AMBOSELI",
+    id: "fallback-5",
+    title: "AMBOSELI",
     location: "Amboseli",
     region: "Southern Kenya",
     description:
       "Iconic views of Mount Kilimanjaro rising above vast plains dotted with elephants. Amboseli is one of Africa's most spectacular settings for wildlife photography and unforgettable safari drives.",
-    image:
-      "https://images.unsplash.com/photo-1535941339077-2dd1c7963fc8?auto=format&fit=crop&q=80&w=1920", // 🖼️ REPLACE: Amboseli hero
-    href: "/destinations/amboseli",
+    imagePath:
+      "https://images.unsplash.com/photo-1535941339077-2dd1c7963fc8?auto=format&fit=crop&q=80&w=1920",
     cardImage:
-      "https://images.unsplash.com/photo-1612094438589-060d2fce0481?auto=format&fit=crop&q=80&w=400", // 🖼️ REPLACE: Amboseli card thumbnail
+      "https://images.unsplash.com/photo-1612094438589-060d2fce0481?auto=format&fit=crop&q=80&w=400",
+    ctaLabel: "Explore",
+    ctaLink: "/destinations/amboseli",
   },
 ];
 
-export default function HeroCarousel() {
+interface HeroCarouselProps {
+  slides?: SlideData[];
+}
+
+export default function HeroCarousel({ slides }: HeroCarouselProps) {
+  const SLIDES = slides && slides.length > 0 ? slides : FALLBACK_SLIDES;
+
   const [current, setCurrent] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [autoplay, setAutoplay] = useState(true);
@@ -89,11 +121,11 @@ export default function HeroCarousel() {
 
   const next = useCallback(() => {
     goTo((current + 1) % SLIDES.length);
-  }, [current, goTo]);
+  }, [current, goTo, SLIDES.length]);
 
   const prev = useCallback(() => {
     goTo((current - 1 + SLIDES.length) % SLIDES.length);
-  }, [current, goTo]);
+  }, [current, goTo, SLIDES.length]);
 
   useEffect(() => {
     if (!autoplay) return;
@@ -108,6 +140,9 @@ export default function HeroCarousel() {
     SLIDES[(current + 1) % SLIDES.length],
     SLIDES[(current + 2) % SLIDES.length],
   ];
+
+  // Resolve image URLs via the smart resolver
+  const heroImageUrl = getImageUrl(slide.imagePath, BUCKETS.HERO_SLIDES);
 
   return (
     <section
@@ -127,7 +162,9 @@ export default function HeroCarousel() {
             className={`absolute inset-0 bg-cover bg-center bg-no-repeat ${
               i === current ? "animate-kenburns" : ""
             }`}
-            style={{ backgroundImage: `url('${s.image}')` }}
+            style={{
+              backgroundImage: `url('${getImageUrl(s.imagePath, BUCKETS.HERO_SLIDES)}')`,
+            }}
           />
         </div>
       ))}
@@ -162,7 +199,7 @@ export default function HeroCarousel() {
               key={`name-${current}`}
               className="text-5xl sm:text-7xl lg:text-8xl font-display font-bold text-white tracking-tight leading-none mb-5 animate-fade-in"
             >
-              {slide.name}
+              {slide.title}
             </h1>
 
             {/* Description */}
@@ -176,11 +213,11 @@ export default function HeroCarousel() {
 
             {/* CTA Button */}
             <Link
-              href={slide.href}
+              href={slide.ctaLink}
               className="inline-flex items-center gap-3 bg-brand-teal hover:bg-brand-teal-light text-white px-8 py-4 rounded-xl text-sm font-semibold uppercase tracking-wider shadow-lg hover:shadow-xl transition-all duration-300 group animate-fade-in delay-300"
               style={{ animationFillMode: "both" }}
             >
-              Explore
+              {slide.ctaLabel}
               <svg
                 className="h-4 w-4 transform transition-transform group-hover:translate-x-1"
                 fill="none"
@@ -214,7 +251,7 @@ export default function HeroCarousel() {
                 }}
               >
                 <img
-                  src={card.cardImage}
+                  src={getImageUrl(card.cardImage || card.imagePath, BUCKETS.HERO_SLIDES)}
                   alt={card.location}
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110"
                 />
@@ -346,7 +383,7 @@ export default function HeroCarousel() {
               className="relative flex-shrink-0 w-32 h-40 rounded-xl overflow-hidden border border-white/20 shadow-lg"
             >
               <img
-                src={card.cardImage}
+                src={getImageUrl(card.cardImage || card.imagePath, BUCKETS.HERO_SLIDES)}
                 alt={card.location}
                 className="absolute inset-0 w-full h-full object-cover"
               />

@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { getImageUrl, BUCKETS } from "@/lib/storage";
 
 interface DestinationCardProps {
   name: string;
@@ -16,13 +17,15 @@ export default function DestinationCard({
   region,
   tripCount,
 }: DestinationCardProps) {
+  const imageUrl = getImageUrl(heroImage, BUCKETS.DESTINATIONS);
+
   return (
     <Link
       href={`/destinations/${slug}`}
       className="group relative flex-shrink-0 w-64 h-80 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1"
     >
       <img
-        src={heroImage}
+        src={imageUrl}
         alt={name}
         className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         loading="lazy"

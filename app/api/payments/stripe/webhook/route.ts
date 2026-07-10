@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { constructStripeEvent } from "@/lib/payments/stripe";
 
-export const config = { api: { bodyParser: false } };
-
 // POST /api/payments/stripe/webhook
 export async function POST(req: Request) {
   try {

@@ -3,16 +3,17 @@ import Link from "next/link";
 import { Trip } from "@/types";
 import { formatCurrency } from "@/lib/currency";
 import Badge from "../shared/Badge";
+import { getImageUrl, BUCKETS } from "@/lib/storage";
 
 interface TripCardProps {
   trip: Trip;
 }
 
 export default function TripCard({ trip }: TripCardProps) {
-  const heroImage =
-    trip.images && trip.images.length > 0
-      ? trip.images[0].url
-      : "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&q=80&w=600";
+  const heroImage = getImageUrl(
+    trip.images && trip.images.length > 0 ? trip.images[0].url : null,
+    BUCKETS.TRIPS
+  );
 
   const nextDate =
     trip.dates && trip.dates.length > 0

@@ -2,6 +2,7 @@ import React from "react";
 import Container from "../shared/Container";
 import SectionHeading from "../shared/SectionHeading";
 import Badge from "../shared/Badge";
+import { getImageUrl, BUCKETS } from "@/lib/storage";
 
 interface PartnerStayData {
   id: string;
@@ -33,7 +34,7 @@ export default function PartnerStayPreview({ stays }: PartnerStayPreviewProps) {
         />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {stays.map((stay) => {
-            const heroImg = stay.images?.[0]?.url || "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=500";
+            const heroImg = getImageUrl(stay.images?.[0]?.url, BUCKETS.PARTNER_STAYS);
             return (
               <div
                 key={stay.id}
